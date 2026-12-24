@@ -3,6 +3,7 @@
 
 # 只保留构建相关的文件
 !src
+!src/**
 !app.js
 !package.json
 !pnpm-lock.yaml
@@ -10,7 +11,7 @@
 !tsup.config.ts
 !prisma/engines
 !prisma/migrations
+!prisma/migrations/**
 !prisma/schema.prisma
-
-
-
+!.migpt.l15a.js
+!check.mjs

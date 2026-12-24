@@ -23,6 +23,7 @@
     "home-assistant"
   ],
   "scripts": {
+    "test": "tsx --test tests/home.test.ts tests/astra.test.ts",
     "start": "node ./app.js",
     "dev": "node --env-file=.env ./app.js",
     "build": "npx -y prisma generate && rm -rf dist && tsup",

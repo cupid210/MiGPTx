@@ -22,6 +22,16 @@ export interface ChatOptions {
   enableSearch?: boolean;
 }
 
+// Keep other models and compatible providers free of Astra-specific fields.
+function reasoning(model: string) {
+  if (!/^gpt-6\.3-astra(?:-|$)/.test(model)) return {};
+  const effort = process.env.OPENAI_REASONING_EFFORT || "low";
+  if (!["low", "medium", "high", "xhigh"].includes(effort)) {
+    return { reasoning_effort: "low" };
+  }
+  return { reasoning_effort: effort };
+}
+
 class OpenAIClient {
   traceInput = false;
   traceOutput = true;
@@ -82,13 +92,14 @@ class OpenAIClient {
     const chatCompletion = await this._client!.chat.completions.create(
       {
         model,
+        ...reasoning(model),
         tools,
         messages: [...systemMsg, { role: "user", content: user }],
         response_format: jsonMode ? { type: "json_object" } : undefined,
       },
       { signal }
     ).catch((e) => {
-      this._logger.error("LLM 响应异常", e);
+      this._logger.error("LLM 响应异常", e?.status, e?.code);
       return null;
     });
     if (requestId) {
@@ -128,13 +139,14 @@ class OpenAIClient {
       : [];
     const stream = await this._client!.chat.completions.create({
       model,
+      ...reasoning(model),
       tools,
       stream: true,
       messages: [...systemMsg, { role: "user", content: user }],
       response_format: jsonMode ? { type: "json_object" } : undefined,
       ...(enableSearch && { enable_search: true })
     }).catch((e) => {
-      this._logger.error("LLM 响应异常", e);
+      this._logger.error("LLM 响应异常", e?.status, e?.code);
       return null;
     });
     if (!stream) {
