@@ -133,14 +133,6 @@ export class BaseSpeaker {
     if (this.debug) {
       const d: any = this.MiIOT!.account?.device;
       this.logger.debug(
-        "配置参数：",
-        jsonEncode(this.config, { prettier: true })
-      );
-      this.logger.debug(
-        "环境变量：",
-        jsonEncode(process.env, { prettier: true })
-      );
-      this.logger.debug(
         "设备信息：",
         jsonEncode(
           {

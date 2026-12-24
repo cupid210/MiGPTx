@@ -165,6 +165,7 @@ export class AISpeaker extends Speaker {
 
   get commands() {
     return [
+      ...(this.home ? [this.home] : []),
       {
         match: (msg) =>
           !this.keepAlive &&

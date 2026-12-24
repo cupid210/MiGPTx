@@ -1,0 +1,13 @@
+services:
+  migpt:
+    build:
+      context: .
+      dockerfile: Dockerfile.home
+    env_file:
+      - .env
+    restart: "on-failure:3"
+    volumes:
+      - migpt-data:/app/prisma
+
+volumes:
+  migpt-data:

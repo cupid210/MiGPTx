@@ -1,3 +1,4 @@
+import { homeCommand } from "../home";
 import { clamp, firstOf, lastOf, sleep } from "../../utils/base";
 import { fastRetry } from "../../utils/retry";
 import { kAreYouOK } from "../../utils/string";
@@ -112,6 +113,7 @@ export class Speaker extends BaseSpeaker {
     }
   }
 
+  protected readonly home = homeCommand();
   _commands: SpeakerCommand[] = [];
   get commands() {
     return this._commands;
@@ -295,12 +297,12 @@ export class Speaker extends BaseSpeaker {
       // 过滤有小爱回答的消息
       records = records.filter(
         (e) =>
-          ["TTS", "LLM"].includes(e.answers[0]?.type) && // 过滤 TTS 和 LLM 消息
-          e.answers.length === 1 // 播放音乐时会有 TTS、Audio 两个 Answer
+          this.home?.match({ text: e.query ?? "", timestamp: e.time }) ||
+          (["TTS", "LLM"].includes(e.answers?.[0]?.type) && e.answers.length === 1)
       );
     }
     return records.map((e) => {
-      const msg: any = e.answers[0];
+      const msg: any = e.answers?.[0];
       const answer = msg?.tts?.text?.trim() ?? msg?.llm?.text?.trim();
       return {
         answer,
